@@ -5,7 +5,7 @@
 #include "textflag.h"
 
 // func ValidPrintString(s string) bool
-// Requires: AVX, AVX2, SSE4.1
+// Requires: AVX, AVX2
 TEXT ·ValidPrintString(SB), NOSPLIT, $0-17
 	MOVQ s_base+0(FP), AX
 	MOVQ s_len+8(FP), CX
@@ -93,10 +93,10 @@ done:
 
 init_avx:
 	MOVB         $0x1f, DL
-	PINSRB       $0x00, DX, X8
+	VPINSRB      $0x00, DX, X8, X8
 	VPBROADCASTB X8, Y8
 	MOVB         $0x7e, DL
-	PINSRB       $0x00, DX, X9
+	VPINSRB      $0x00, DX, X9, X9
 	VPBROADCASTB X9, Y9
 
 cmp128:
@@ -125,7 +125,7 @@ cmp128:
 	SUBQ      $0x80, CX
 	VPMOVMSKB Y0, DX
 	XORL      $0xffffffff, DX
-	JNE       done
+	JNE       done_avx
 	JMP       cmp128
 
 cmp64:
@@ -144,7 +144,7 @@ cmp64:
 	SUBQ      $0x40, CX
 	VPMOVMSKB Y0, DX
 	XORL      $0xffffffff, DX
-	JNE       done
+	JNE       done_avx
 
 cmp32:
 	CMPQ      CX, $0x20
@@ -157,7 +157,7 @@ cmp32:
 	SUBQ      $0x20, CX
 	VPMOVMSKB Y0, DX
 	XORL      $0xffffffff, DX
-	JNE       done
+	JNE       done_avx
 
 cmp16:
 	CMPQ      CX, $0x10
@@ -170,7 +170,7 @@ cmp16:
 	SUBQ      $0x10, CX
 	VPMOVMSKB X0, DX
 	XORL      $0x0000ffff, DX
-	JNE       done
+	JNE       done_avx
 
 cmp_tail:
 	SUBQ      $0x10, CX
@@ -181,4 +181,8 @@ cmp_tail:
 	VPANDN    X1, X0, X0
 	VPMOVMSKB X0, DX
 	XORL      $0x0000ffff, DX
-	JMP       done
+
+done_avx:
+	VZEROUPPER
+	SETEQ ret+16(FP)
+	RET

@@ -47,7 +47,7 @@ func main() {
 	MOVQ(ptr, next)
 	ADDQ(Imm(unroll*32), next)
 	CMPQ(next, end)
-	JAE(LabelRef("x86_loop"))
+	JAE(LabelRef("avx2_done"))
 
 	// Load multiple chunks => byte swap => store.
 	var vectors [unroll]reg.VecVirtual
@@ -67,6 +67,9 @@ func main() {
 	// Increment ptr and loop.
 	MOVQ(next, ptr)
 	JMP(LabelRef("avx2_loop"))
+
+	Label("avx2_done")
+	VZEROUPPER()
 
 	// Loop while we have at least unroll*8 bytes remaining.
 	Label("x86_loop")

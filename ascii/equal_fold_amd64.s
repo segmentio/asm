@@ -5,7 +5,7 @@
 #include "textflag.h"
 
 // func EqualFoldString(a string, b string) bool
-// Requires: AVX, AVX2, SSE4.1
+// Requires: AVX, AVX2
 TEXT ·EqualFoldString(SB), NOSPLIT, $0-33
 	MOVQ a_base+0(FP), CX
 	MOVQ a_len+8(FP), DX
@@ -143,16 +143,16 @@ success:
 
 init_avx:
 	MOVB         $0x20, SI
-	PINSRB       $0x00, SI, X12
+	VPINSRB      $0x00, SI, X12, X12
 	VPBROADCASTB X12, Y12
 	MOVB         $0x1f, SI
-	PINSRB       $0x00, SI, X13
+	VPINSRB      $0x00, SI, X13, X13
 	VPBROADCASTB X13, Y13
 	MOVB         $0x9a, SI
-	PINSRB       $0x00, SI, X14
+	VPINSRB      $0x00, SI, X14, X14
 	VPBROADCASTB X14, Y14
 	MOVB         $0x01, SI
-	PINSRB       $0x00, SI, X15
+	VPINSRB      $0x00, SI, X15, X15
 	VPBROADCASTB X15, Y15
 
 cmp128:
@@ -209,7 +209,7 @@ cmp128:
 	SUBQ      $0x80, DX
 	VPMOVMSKB Y0, SI
 	XORL      $0xffffffff, SI
-	JNE       done
+	JNE       done_avx
 	JMP       cmp128
 
 cmp64:
@@ -242,7 +242,7 @@ cmp64:
 	SUBQ      $0x40, DX
 	VPMOVMSKB Y0, SI
 	XORL      $0xffffffff, SI
-	JNE       done
+	JNE       done_avx
 
 cmp32:
 	CMPQ      DX, $0x20
@@ -262,7 +262,7 @@ cmp32:
 	SUBQ      $0x20, DX
 	VPMOVMSKB Y0, SI
 	XORL      $0xffffffff, SI
-	JNE       done
+	JNE       done_avx
 
 cmp16:
 	CMPQ      DX, $0x10
@@ -282,7 +282,7 @@ cmp16:
 	SUBQ      $0x10, DX
 	VPMOVMSKB X0, SI
 	XORL      $0x0000ffff, SI
-	JNE       done
+	JNE       done_avx
 
 cmp_tail:
 	SUBQ      $0x10, DX
@@ -300,4 +300,8 @@ cmp_tail:
 	VPCMPEQB  X1, X0, X0
 	VPMOVMSKB X0, AX
 	XORL      $0x0000ffff, AX
-	JMP       done
+
+done_avx:
+	VZEROUPPER
+	SETEQ ret+32(FP)
+	RET

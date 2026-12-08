@@ -19,7 +19,7 @@ avx2_loop:
 	MOVQ    AX, CX
 	ADDQ    $0x80, CX
 	CMPQ    CX, DX
-	JAE     x86_loop
+	JAE     avx2_done
 	VMOVDQU (AX), Y1
 	VMOVDQU 32(AX), Y2
 	VMOVDQU 64(AX), Y3
@@ -34,6 +34,9 @@ avx2_loop:
 	VMOVDQU Y4, 96(AX)
 	MOVQ    CX, AX
 	JMP     avx2_loop
+
+avx2_done:
+	VZEROUPPER
 
 x86_loop:
 	MOVQ   AX, CX

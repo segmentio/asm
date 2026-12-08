@@ -21,7 +21,7 @@ avx2_loop:
 	MOVQ    CX, AX
 	ADDQ    $0x10, AX
 	CMPQ    AX, SI
-	JAE     x86_loop
+	JAE     avx2_done
 	VMOVDQU (DX)(CX*8), Y0
 	VMOVDQU (BX)(CX*8), Y1
 	VMOVDQU 32(DX)(CX*8), Y2
@@ -40,6 +40,9 @@ avx2_loop:
 	VMOVDQU Y6, 96(DX)(CX*8)
 	MOVQ    AX, CX
 	JMP     avx2_loop
+
+avx2_done:
+	VZEROUPPER
 
 x86_loop:
 	CMPQ CX, SI
@@ -69,7 +72,7 @@ avx2_loop:
 	MOVQ    CX, AX
 	ADDQ    $0x20, AX
 	CMPQ    AX, SI
-	JAE     x86_loop
+	JAE     avx2_done
 	VMOVDQU (DX)(CX*4), Y0
 	VMOVDQU (BX)(CX*4), Y1
 	VMOVDQU 32(DX)(CX*4), Y2
@@ -88,6 +91,9 @@ avx2_loop:
 	VMOVDQU Y6, 96(DX)(CX*4)
 	MOVQ    AX, CX
 	JMP     avx2_loop
+
+avx2_done:
+	VZEROUPPER
 
 x86_loop:
 	CMPQ CX, SI
@@ -117,7 +123,7 @@ avx2_loop:
 	MOVQ    CX, AX
 	ADDQ    $0x40, AX
 	CMPQ    AX, SI
-	JAE     x86_loop
+	JAE     avx2_done
 	VMOVDQU (DX)(CX*2), Y0
 	VMOVDQU (BX)(CX*2), Y1
 	VMOVDQU 32(DX)(CX*2), Y2
@@ -136,6 +142,9 @@ avx2_loop:
 	VMOVDQU Y6, 96(DX)(CX*2)
 	MOVQ    AX, CX
 	JMP     avx2_loop
+
+avx2_done:
+	VZEROUPPER
 
 x86_loop:
 	CMPQ CX, SI
@@ -165,7 +174,7 @@ avx2_loop:
 	MOVQ    CX, AX
 	ADDQ    $0x80, AX
 	CMPQ    AX, SI
-	JAE     x86_loop
+	JAE     avx2_done
 	VMOVDQU (DX)(CX*1), Y0
 	VMOVDQU (BX)(CX*1), Y1
 	VMOVDQU 32(DX)(CX*1), Y2
@@ -184,6 +193,9 @@ avx2_loop:
 	VMOVDQU Y6, 96(DX)(CX*1)
 	MOVQ    AX, CX
 	JMP     avx2_loop
+
+avx2_done:
+	VZEROUPPER
 
 x86_loop:
 	CMPQ CX, SI

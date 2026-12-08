@@ -5,17 +5,17 @@
 #include "textflag.h"
 
 // func encodeAVX2(dst []byte, src []byte, lut *int8) (int, int)
-// Requires: AVX, AVX2, SSE4.1
+// Requires: AVX, AVX2
 TEXT ·encodeAVX2(SB), NOSPLIT, $0-72
 	MOVQ         dst_base+0(FP), AX
 	MOVQ         src_base+24(FP), DX
 	MOVQ         lut+48(FP), SI
 	MOVQ         src_len+32(FP), DI
 	MOVB         $0x33, CL
-	PINSRB       $0x00, CX, X4
+	VPINSRB      $0x00, CX, X4, X4
 	VPBROADCASTB X4, Y4
 	MOVB         $0x19, CL
-	PINSRB       $0x00, CX, X5
+	VPINSRB      $0x00, CX, X5, X5
 	VPBROADCASTB X5, Y5
 	XORQ         CX, CX
 	XORQ         BX, BX

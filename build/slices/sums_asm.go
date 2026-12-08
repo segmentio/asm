@@ -98,7 +98,7 @@ func generate(p Processor) {
 	MOVQ(idx, next)
 	ADDQ(Imm(unroll*p.avxOffset), next)
 	CMPQ(next, len)
-	JAE(LabelRef("x86_loop"))
+	JAE(LabelRef("avx2_done"))
 
 	// Create unroll num vector registers
 	var vectors [unroll]reg.VecVirtual
@@ -135,6 +135,9 @@ func generate(p Processor) {
 	// Increment ptrs and loop.
 	MOVQ(next, idx)
 	JMP(LabelRef("avx2_loop"))
+
+	Label("avx2_done")
+	VZEROUPPER()
 
 	// Here's we're just going to manually bump our pointers
 	// and do a the addition on the remaining integers (if any)

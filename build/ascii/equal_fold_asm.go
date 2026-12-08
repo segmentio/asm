@@ -135,20 +135,20 @@ func main() {
 	CMPQ(n, U8(128))        // if n < 128:
 	JB(LabelRef("cmp64"))   //   goto cmp64
 	cmpAVX(S256, 4, true)   // ZF = [compare 128 bytes]
-	JNE(LabelRef("done"))   // return if ZF == 0
+	JNE(LabelRef("done_avx"))   // return if ZF == 0
 	JMP(LabelRef("cmp128")) // loop cmp128
 
 	Label("cmp64")
 	CMPQ(n, U8(64))       // if n < 64:
 	JB(LabelRef("cmp32")) //   goto cmp32
 	cmpAVX(S256, 2, true) // ZF = [compare 64 bytes]
-	JNE(LabelRef("done")) // return if ZF == 0
+	JNE(LabelRef("done_avx")) // return if ZF == 0
 
 	Label("cmp32")
 	CMPQ(n, U8(32))       // if n < 32:
 	JB(LabelRef("cmp16")) //   goto cmp16
 	cmpAVX(S256, 1, true) // ZF = [compare 32 bytes]
-	JNE(LabelRef("done")) // return if ZF == 0
+	JNE(LabelRef("done_avx")) // return if ZF == 0
 
 	Label("cmp16")
 
@@ -161,7 +161,7 @@ func main() {
 	CMPQ(n, U8(16))           // if n <= 16:
 	JLE(LabelRef("cmp_tail")) //   goto cmp_tail
 	cmpAVX(S128, 1, true)     // ZF = [compare 16 bytes]
-	JNE(LabelRef("done"))     // return if ZF == 0
+	JNE(LabelRef("done_avx"))     // return if ZF == 0
 
 	Label("cmp_tail")
 	// At this point, we have <= 16 bytes to compare, but we know the total input
@@ -170,7 +170,10 @@ func main() {
 	SUBQ(Imm(16), n)       // n -= 16
 	ADDQ(n, a.Index)       // i += n
 	cmpAVX(S128, 1, false) // ZF = [compare 16 bytes]
-	JMP(LabelRef("done"))  // return ZF
+	Label("done_avx")
+	VZEROUPPER()
+	SETEQ(ret.Addr) // return ZF
+	RET()           // ...
 
 	Generate()
 }
