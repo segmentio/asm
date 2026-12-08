@@ -96,7 +96,7 @@ func main() {
 	CMPQ(n, U32(256))                      // if n < 256:
 	JB(LabelRef("cmp128"))                 //   goto cmp128
 	VPTEST(vec.Compile(S256, 4)[0], maskY) // if (OR & maskY) != 0:
-	JNZ(LabelRef("invalid"))               //   return false
+	JNZ(LabelRef("invalid_avx"))               //   return false
 	ADDQ(U32(256), p.Base)                 // p += 256
 	SUBQ(U32(256), n)                      // n -= 256
 	JMP(LabelRef("cmp256"))                // loop cmp256
@@ -105,7 +105,7 @@ func main() {
 	CMPQ(n, U8(128))                       // if n < 128:
 	JB(LabelRef("cmp64"))                  //   goto cmp64
 	VPTEST(vec.Compile(S256, 2)[0], maskY) // if (OR & maskY) != 0:
-	JNZ(LabelRef("invalid"))               //   return false
+	JNZ(LabelRef("invalid_avx"))               //   return false
 	ADDQ(U8(128), p.Base)                  // p += 128
 	SUBQ(U8(128), n)                       // n -= 128
 	JMP(LabelRef("cmp64"))                 // goto cmp64
@@ -114,7 +114,7 @@ func main() {
 	CMPQ(n, U8(64))                        // if n < 64:
 	JB(LabelRef("cmp32"))                  //   goto cmp32
 	VPTEST(vec.Compile(S256, 1)[0], maskY) // if (OR & maskY) != 0:
-	JNZ(LabelRef("invalid"))               //   return false
+	JNZ(LabelRef("invalid_avx"))               //   return false
 	ADDQ(U8(64), p.Base)                   // p += 64
 	SUBQ(U8(64), n)                        // n -= 64
 
@@ -122,7 +122,7 @@ func main() {
 	CMPQ(n, U8(32))          // if n < 32:
 	JB(LabelRef("cmp16"))    //   goto cmp16
 	VPTEST(p, maskY)         // if (p[0:32] & maskY) != 0:
-	JNZ(LabelRef("invalid")) //   return false
+	JNZ(LabelRef("invalid_avx")) //   return false
 	ADDQ(U8(32), p.Base)     // p += 32
 	SUBQ(U8(32), n)          // n -= 32
 
@@ -130,7 +130,7 @@ func main() {
 	CMPQ(n, U8(16))           // if n <= 16:
 	JLE(LabelRef("cmp_tail")) //   goto cmp_tail
 	VPTEST(p, maskX)          // if (p[0:16] & maskX) != 0:
-	JNZ(LabelRef("invalid"))  //   return false
+	JNZ(LabelRef("invalid_avx"))  //   return false
 	ADDQ(U8(16), p.Base)      // p += 16
 	SUBQ(U8(16), n)           // n -= 16
 
@@ -141,7 +141,14 @@ func main() {
 	SUBQ(Imm(16), n)      // n -= 16
 	ADDQ(n, p.Base)       // p += n
 	VPTEST(p, maskX)      // ZF = (p[0:16] & maskX) == 0
-	JMP(LabelRef("done")) // return ZF
+	VZEROUPPER()
+	SETEQ(ret.Addr) // return ZF
+	RET()           // ...
+
+	Label("invalid_avx")
+	VZEROUPPER()
+	MOVB(U8(0), ret.Addr)
+	RET()
 
 	Generate()
 }

@@ -90,16 +90,16 @@ func VecBroadcast(ir Op, xyz Register) Register {
 	default:
 		panic("unsupported register size")
 	case 1:
-		PINSRB(Imm(0), reg, vec.AsX())
+		VPINSRB(Imm(0), reg, vec.AsX(), vec.AsX())
 		VPBROADCASTB(vec.AsX(), xyz)
 	case 2:
-		PINSRW(Imm(0), reg, vec.AsX())
+		VPINSRW(Imm(0), reg, vec.AsX(), vec.AsX())
 		VPBROADCASTW(vec.AsX(), xyz)
 	case 4:
-		PINSRD(Imm(0), reg, vec.AsX())
+		VPINSRD(Imm(0), reg, vec.AsX(), vec.AsX())
 		VPBROADCASTD(vec.AsX(), xyz)
 	case 8:
-		PINSRQ(Imm(0), reg, vec.AsX())
+		VPINSRQ(Imm(0), reg, vec.AsX(), vec.AsX())
 		VPBROADCASTQ(vec.AsX(), xyz)
 	}
 

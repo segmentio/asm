@@ -33,14 +33,14 @@ DATA b64_dec_shuf<>+24(SB)/8, $0x0000000000000000
 GLOBL b64_dec_shuf<>(SB), RODATA|NOPTR, $32
 
 // func decodeAVX2(dst []byte, src []byte, lut *int8) (int, int)
-// Requires: AVX, AVX2, SSE4.1
+// Requires: AVX, AVX2
 TEXT ·decodeAVX2(SB), NOSPLIT, $0-72
 	MOVQ         dst_base+0(FP), AX
 	MOVQ         src_base+24(FP), DX
 	MOVQ         lut+48(FP), SI
 	MOVQ         src_len+32(FP), DI
 	MOVB         $0x2f, CL
-	PINSRB       $0x00, CX, X8
+	VPINSRB      $0x00, CX, X8, X8
 	VPBROADCASTB X8, Y8
 	XORQ         CX, CX
 	XORQ         BX, BX
@@ -84,20 +84,20 @@ done:
 	RET
 
 // func decodeAVX2URI(dst []byte, src []byte, lut *int8) (int, int)
-// Requires: AVX, AVX2, SSE4.1
+// Requires: AVX, AVX2
 TEXT ·decodeAVX2URI(SB), NOSPLIT, $0-72
 	MOVB         $0x2f, AL
-	PINSRB       $0x00, AX, X0
+	VPINSRB      $0x00, AX, X0, X0
 	VPBROADCASTB X0, Y0
 	MOVB         $0x5f, AL
-	PINSRB       $0x00, AX, X1
+	VPINSRB      $0x00, AX, X1, X1
 	VPBROADCASTB X1, Y1
 	MOVQ         dst_base+0(FP), AX
 	MOVQ         src_base+24(FP), DX
 	MOVQ         lut+48(FP), SI
 	MOVQ         src_len+32(FP), DI
 	MOVB         $0x2f, CL
-	PINSRB       $0x00, CX, X10
+	VPINSRB      $0x00, CX, X10, X10
 	VPBROADCASTB X10, Y10
 	XORQ         CX, CX
 	XORQ         BX, BX
